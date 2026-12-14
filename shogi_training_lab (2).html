@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>SHOGI LAB — 将棋練習室</title>
+<style>
+:root{--bg:#101827;--panel:#192538;--panel2:#223149;--ink:#f5f1e8;--muted:#aab7c9;--gold:#e4b96b;--wood:#d9ad70;--wood2:#c89452;--line:#354760;--green:#7ac39a;--red:#e58e87;--blue:#83b8ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#1b2d45 0,#101827 48%);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}button,select{font:inherit}button{border:1px solid var(--line);background:#263750;color:var(--ink);border-radius:11px;padding:9px 12px;cursor:pointer}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:not-allowed}.app{max-width:1160px;margin:auto;padding:16px 14px 32px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:11px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f0cd88,#ba7e3b);color:#281b10;display:grid;place-items:center;font-size:25px;box-shadow:0 7px 18px #0005}.brand h1{font-size:19px;letter-spacing:.12em;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em}.pill{border:1px solid #806a42;border-radius:99px;color:#f1cc85;padding:5px 9px;font-size:11px;white-space:nowrap}.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:12px}.tab{white-space:nowrap;background:#172337;color:var(--muted)}.tab.active{background:var(--gold);color:#241a0d;border-color:var(--gold);font-weight:700}.layout{display:grid;grid-template-columns:minmax(300px,620px) minmax(270px,1fr);gap:15px;align-items:start}.panel{background:linear-gradient(180deg,#1b293d,#172337);border:1px solid #2d405b;border-radius:18px;padding:13px;box-shadow:0 10px 30px #0002}.board-panel{padding:12px}.statusrow{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:2px 2px 10px}.status{font-weight:700;font-size:14px}.turntag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:4px 8px;border-radius:8px}.hand{min-height:47px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 4px}.handlabel{font-size:11px;color:var(--muted);width:34px}.handpiece{position:relative;min-width:37px;height:39px;background:#ead6ad;color:#292116;border:1px solid #97764b;border-radius:5px 5px 8px 8px;font-weight:800;font-size:23px;padding:1px 6px;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}.handpiece small{font-size:10px;position:absolute;right:3px;bottom:0;color:#654927}.handpiece.selected{outline:3px solid #7ac39a;outline-offset:1px}.boardwrap{width:min(100%,570px);margin:0 auto;position:relative}.board{display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1/1;border:4px solid #8d6032;background:var(--wood);box-shadow:0 8px 20px #0004;touch-action:manipulation}.sq{position:relative;min-width:0;border:1px solid #9e7444;background:linear-gradient(135deg,#e3c18b,#d7ae72);display:grid;place-items:center;padding:0;color:#302215}.sq:nth-child(odd){background:linear-gradient(135deg,#e0bb81,#d4a96b)}.sq.sel{background:#b4ce83!important}.sq.last{box-shadow:inset 0 0 0 3px #d1a84c}.sq.target:after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#276c48bb}.sq.capturetarget:after{content:"";position:absolute;inset:5%;border:3px solid #267148aa;border-radius:50%}.piece{display:flex;align-items:center;justify-content:center;width:88%;height:91%;font-size:clamp(19px,4.4vw,37px);font-weight:800;line-height:1;color:#2c2115;text-shadow:0 1px #fff6;position:relative;z-index:1}.piece.gote{transform:rotate(180deg)}.piece.prom{color:#a44230}.filelabel,.ranklabel{position:absolute;font-size:9px;color:#7c522d;opacity:.9;pointer-events:none}.filelabel{right:2px;bottom:0}.ranklabel{left:2px;top:0}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.controls button{flex:1}.primary{background:var(--gold);border-color:var(--gold);color:#291c0c;font-weight:800}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 5px}.field select{width:100%;padding:9px 10px;color:var(--ink);background:#101c2c;border:1px solid var(--line);border-radius:10px}.sectiontitle{font-size:14px;font-weight:800;margin:0 0 9px}.muted{color:var(--muted)}.small{font-size:12px;line-height:1.65}.log{max-height:225px;overflow:auto;background:#101b2a;border:1px solid #2b3b51;border-radius:11px;padding:8px;margin-top:8px}.logrow{display:flex;gap:9px;padding:5px 2px;border-bottom:1px solid #26364b;font-size:12px}.logrow:last-child{border:0}.num{width:27px;color:#8392a8;flex-shrink:0}.move{flex:1}.badge{font-size:10px;padding:2px 5px;border-radius:5px;background:#2a3a50;color:#b7c6da}.notice{padding:9px 10px;background:#202f43;border-left:3px solid var(--gold);border-radius:8px;margin-top:9px}.strategy-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.strategy{padding:11px;text-align:left;background:#1c2b40;border:1px solid #354861;border-radius:12px}.strategy b{display:block;margin-bottom:4px}.strategy.chosen{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.strategy p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.hidden{display:none!important}.evalbar{height:9px;background:#0d1725;border-radius:20px;overflow:hidden;margin:9px 0}.evalbar>i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#e8e0cf,#c59a58);border-radius:20px;transition:width .25s}.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #2b3c52;font-size:12px}.kv:last-child{border:0}.toast{min-height:20px;color:var(--green);font-size:12px;margin-top:7px}.dialog{position:fixed;inset:0;background:#030812bb;display:grid;place-items:center;padding:18px;z-index:5}.dialogbox{max-width:350px;width:100%;padding:18px;background:#1b2b40;border:1px solid #53647b;border-radius:17px;box-shadow:0 20px 70px #0008}.dialogbox h3{margin:0 0 8px}.dialog-actions{display:flex;gap:8px;margin-top:14px}.dialog-actions button{flex:1}.footer{margin-top:14px;color:#8d9bb0;font-size:10px;text-align:center}.modecard{padding:16px;border-radius:13px;background:#1c2b40;border:1px solid #354861;margin-bottom:10px}.modecard h3{margin:0 0 7px}.modecard p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}.key{display:inline-block;padding:1px 5px;border:1px solid #62718a;border-radius:5px;font-size:10px;color:#d7e0eb}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.boardwrap{max-width:560px}.sidecol{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sidecol .panel{min-width:0}.sidecol .wide{grid-column:1/-1}}
+@media(max-width:520px){.app{padding:10px 8px 24px}.panel{padding:10px;border-radius:14px}.board-panel{padding:8px}.piece{font-size:clamp(18px,6vw,30px)}.handpiece{min-width:32px;height:35px;font-size:20px}.subgrid{gap:6px}.sidecol{display:block}.sidecol .panel{margin-bottom:9px}.top{margin-bottom:9px}.brand h1{font-size:16px}}
+
+/* SHOGI LAB 0.2 — natural kaya-inspired board skin */
+:root{--bg:#21170f;--panel:#302319;--panel2:#443123;--ink:#f8efdf;--muted:#c8b69e;--gold:#d9ad68;--wood:#d8b779;--wood2:#bd8c4d;--line:#624832;--green:#9bc99a;--red:#e58e87;--blue:#9cc8ed}
+body{background:radial-gradient(ellipse at 50% -20%,#60452b 0,#2a1e14 48%,#19120d 100%);color:var(--ink)}
+.panel{background:linear-gradient(155deg,#443123 0%,#352519 52%,#2b1e15 100%);border:1px solid #76583a;box-shadow:0 12px 30px #120b0670,inset 0 1px #ffffff0b}
+.board-panel{background:linear-gradient(145deg,#4a3523,#302116);border-color:#9a7448}
+.boardwrap{padding:0;border-radius:3px;filter:drop-shadow(0 11px 10px #120b0a88)}
+.board{border:8px solid #70451f;border-image:linear-gradient(135deg,#d5aa68,#825027 25%,#b77c3d 55%,#68401f) 1;background:#c99b5d;box-shadow:inset 0 0 0 2px #f0d39a,0 0 0 2px #3d2615,0 12px 22px #120b0a88;}
+.sq,.sq:nth-child(odd){border:1px solid rgba(104,66,31,.78);background-color:#d8b779;background-image:repeating-linear-gradient(2deg,transparent 0 8px,rgba(116,72,32,.075) 9px,transparent 11px 19px),repeating-linear-gradient(91deg,rgba(255,239,197,.11) 0 1px,transparent 1px 17px),linear-gradient(135deg,#e6ca91 0%,#d9b879 48%,#cda568 100%);color:#302012}
+.sq:nth-child(3n){background-image:repeating-linear-gradient(-2deg,transparent 0 10px,rgba(116,72,32,.065) 11px,transparent 13px 22px),linear-gradient(135deg,#e2c48b,#d2ad70 70%,#c79a5c)}
+.sq.sel{background:#b9c98a!important;box-shadow:inset 0 0 0 3px #657b42}
+.sq.last{box-shadow:inset 0 0 0 3px #e4a93f}
+.piece{width:82%;height:89%;padding-top:3%;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);background:linear-gradient(105deg,#b77b3e 0%,#f0d49b 18%,#e5c486 52%,#bd8547 100%);box-shadow:0 2px 3px #4c2d13;color:#302014;text-shadow:0 1px #fff8,0 -1px #8b5b2c55;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(19px,4.3vw,36px);}
+.piece.gote{transform:rotate(180deg);background:linear-gradient(105deg,#c58e54,#f0d7a8 45%,#b77a40)}
+.piece.prom{color:#9c3026;text-shadow:0 1px #fff8}
+.hand{background:linear-gradient(90deg,#21160f66,#6c4b2b33,#21160f66);border:1px solid #7a5938;border-radius:8px;margin:5px 0;padding:7px}
+.handlabel{color:#e0c9a5;width:auto;min-width:55px}
+.handpiece{background:linear-gradient(110deg,#b77b3e,#f0d49b 35%,#d8b579 70%,#a86d36);border:1px solid #80552c;color:#302014;box-shadow:0 2px 3px #130b06aa;font-family:"Yu Mincho","Noto Serif JP",serif}
+.handpiece small{color:#593719}
+button{border-color:#76583a;background:linear-gradient(180deg,#59402b,#3b2a1c);color:#f7ead5}
+button.primary,.tab.active{background:linear-gradient(180deg,#efd39a,#c9934c);border-color:#d9ad68;color:#2c1b0d}
+.tab{background:#302216;color:#d2bea1}
+.field select{background:#241910;border-color:#76583a;color:#f5e8d4}
+.notice{background:#3b2b1d;border-left-color:#d9ad68}
+.log{background:#241910;border-color:#624832}
+.strategy{background:#3b2a1c;border-color:#705237}
+.strategy.chosen{border-color:#e0b56f;box-shadow:inset 0 0 0 1px #e0b56f}
+.dialogbox{background:#382719;border-color:#94704a}
+.pill{border-color:#a17b49;color:#f1d29a}
+.footer{color:#c0a98a}
+@media(max-width:520px){.board{border-width:6px}.piece{font-size:clamp(17px,5.8vw,29px)}}
+
+
+
+/* 0.3: richer kaya-inspired finish and engraved-piece look */
+.board{border-width:10px;border-image:linear-gradient(135deg,#e7c98d 0%,#875326 18%,#c58a48 38%,#71451f 60%,#d5aa6c 82%,#744720 100%) 1;background:#cfaa70;box-shadow:inset 0 0 0 2px #f4dfa9,0 13px 26px #120a05aa,0 2px 3px #f9dfa966}
+.sq,.sq:nth-child(odd){background-color:#dfc18a;background-image:repeating-linear-gradient(2deg,transparent 0 6px,rgba(108,65,27,.075) 7px,transparent 8px 15px),repeating-linear-gradient(91deg,rgba(255,245,214,.13) 0 1px,transparent 1px 21px),linear-gradient(135deg,#eed8a6 0%,#dfc18a 46%,#d1ad72 100%);border-color:rgba(113,75,37,.72)}
+.sq:nth-child(3n){background-image:repeating-linear-gradient(-2deg,transparent 0 9px,rgba(108,65,27,.07) 10px,transparent 11px 18px),repeating-linear-gradient(88deg,rgba(255,245,214,.1) 0 1px,transparent 1px 18px),linear-gradient(135deg,#e8cf9a,#d8b77e 72%,#cda66b)}
+.piece{filter:drop-shadow(0 2px 1px #4b2c13aa);background:linear-gradient(110deg,#9b642e 0%,#efd39b 18%,#e8c98a 52%,#c28b4d 100%);border:1px solid #90602f;text-shadow:0 1px #fff9,0 -1px #8b5b2c66}
+.piece.gote{background:linear-gradient(110deg,#a76b36,#f2dba9 42%,#bc8248)}
+.piece.prom{color:#9c3026}
+.hand{background:linear-gradient(90deg,#21160f55,#79532f3d,#21160f55);border-color:#997449}
+.handpiece{filter:drop-shadow(0 2px 1px #130b06aa);}
+#kif-import{font-family:ui-monospace,Consolas,monospace;}
+.enginehint{padding:8px 10px;border:1px solid #86673f;background:#2c2017;border-radius:9px;margin-top:8px;color:#ead7b8}
+
+</style></head>
+<body><div class="app">
+<header class="top"><div class="brand"><div class="mark">将</div><div><h1>SHOGI LAB</h1><small>PLAY · STUDY · REVIEW</small></div></div><span class="pill">BETA 0.3 · 本榧風盤・強化探索</span></header>
+<nav class="tabs" aria-label="メニュー"><button class="tab active" data-tab="play">対局</button><button class="tab" data-tab="study">戦法・定跡研究</button><button class="tab" data-tab="next">次の一手</button><button class="tab" data-tab="mate">詰将棋</button><button class="tab" data-tab="review">棋譜・振り返り</button></nav>
+<main>
+<section id="view-play" class="view"><div class="layout">
+<div class="panel board-panel">
+<div class="statusrow"><div id="status" class="status">先手番</div><span id="turntag" class="turntag">第1手</span></div>
+<div class="hand" id="gote-hand"></div>
+<div class="boardwrap"><div id="board" class="board" role="grid" aria-label="将棋盤"></div></div>
+<div class="hand" id="sente-hand"></div>
+<div class="controls"><button id="undo">↶ 待った</button><button id="hint">ヒント</button><button id="restart">最初から</button><button id="flip">盤を反転</button></div>
+<div id="toast" class="toast" aria-live="polite"></div>
+</div>
+<div class="sidecol">
+<div class="panel">
+<h2 class="sectiontitle">対局設定</h2>
+<div class="subgrid">
+<div class="field"><label for="mode">対局モード</label><select id="mode"><option value="cpu">CPUと対局</option><option value="local">人間同士（2P）</option></select></div>
+<div class="field"><label for="humanSide">あなたの手番</label><select id="humanSide"><option value="0">先手</option><option value="1">後手</option></select></div>
+<div class="field"><label for="level">CPUの強さ</label><select id="level"><option value="1">入門</option><option value="2" selected>標準</option><option value="3">強め</option><option value="4">研究モード</option></select></div>
+<div class="field"><label for="strategy">CPUの戦法</label><select id="strategy"><option value="none">指定なし・総合型</option><option value="bogin">棒銀</option><option value="shiken">四間飛車</option><option value="sanken">三間飛車</option><option value="nakabisha">中飛車</option><option value="yagura">矢倉</option><option value="kakugawari">角換わり志向</option><option value="gangi">雁木</option><option value="migi4">右四間飛車</option><option value="fujii">藤井システム風・急戦</option></select></div>
+</div>
+<div class="notice small" id="strategy-note">指定なし：駒の働き・玉の安全・駒得をバランスよく評価するよ。</div>
+<div class="kv"><span>対局結果</span><b id="result">対局中</b></div><div class="kv"><span>手数</span><b id="ply">0手</b></div><div class="kv"><span>CPU探索</span><b id="engine-status">内蔵探索AI</b></div>
+</div>
+<div class="panel wide"><h2 class="sectiontitle">棋譜</h2><div id="log" class="log"><div class="muted small">まだ指し手がありません。</div></div><div class="controls"><button id="copy-kif">棋譜をコピー</button><button id="download-kif">KIF保存</button></div></div>
+<div class="panel wide"><h2 class="sectiontitle">練習メモ</h2><div class="small muted">駒をタップして選択 → 移動先をタップ。持ち駒はタップしてから盤上の空きマスを選ぶよ。成れるときは「成る／不成」を選択できるよ。</div></div>
+</div></div></section>
+<section id="view-study" class="view hidden"><div class="panel"><h2 class="sectiontitle">CPUの戦法を選ぶ</h2><p class="small muted">ここで戦法を選ぶと対局設定にも反映されるよ。定跡手順が一致している間はその手を優先し、相手が別の手を指したら戦法の狙いに沿って候補手を選ぶ方式。</p><div class="strategy-list" id="strategy-list"></div></div><div class="panel" style="margin-top:12px"><h2 class="sectiontitle">定跡メモ</h2><div id="book-detail" class="small"></div></div></section>
+<section id="view-next" class="view hidden"><div class="panel"><h2 class="sectiontitle">次の一手トレーニング</h2><p class="small muted">対局中の局面からCPUが候補手を考えるよ。まず盤面で自分の読みを試してから「候補手を表示」を押そう。探索AIが浅めに複数候補を比較するよ。候補の数値は内蔵AIの目安で、専用大会エンジンの評価値ではないよ。</p><div class="controls"><button class="primary" id="show-candidates">候補手を表示</button><button id="hide-candidates">隠す</button></div><div id="candidates" class="log"><div class="muted small">候補手はまだ表示されていません。</div></div></div></section>
+<section id="view-mate" class="view hidden"><div class="panel"><h2 class="sectiontitle">一手詰めチャレンジ</h2><div class="modecard"><h3 id="puzzle-title">問題 001 · 金打ちの詰み</h3><p id="puzzle-desc">先手番。持ち駒の金を使って、後手玉を一手で詰ませよう。盤面にセットすると、対局タブで実際に駒を動かして解けるよ。</p><div class="controls"><button class="primary" id="load-puzzle">この問題に挑戦</button><button id="reset-puzzle">問題をやり直す</button><button id="next-puzzle">次の問題</button></div><div id="puzzle-message" class="toast">ヒント：王の逃げ道をふさぎ、打った駒を取られないように守ること。</div></div><p class="small muted">正解すると盤面に勝ちが表示されるよ。別の手を試したときは「待った」で戻して、もう一度考えてみよう。</p></div></section>
+<section id="view-review" class="view hidden"><div class="panel"><h2 class="sectiontitle">棋譜の振り返り</h2><p class="small muted">駒得・王手・成り・次に取られる可能性のある駒を確認するよ。KIFを貼り付ければ、このソフト以外の対局も再生・振り返りできるよ。</p><div class="controls"><button class="primary" id="analyze">この対局を簡易分析</button></div><div id="analysis" class="log"><div class="muted small">まだ分析していません。</div></div></div><div class="panel" style="margin-top:12px"><h2 class="sectiontitle">棋譜を読み込んで分析</h2><p class="small muted">将棋アプリなどからコピーしたKIF形式の棋譜を貼り付けて読み込めるよ。合法手として再生できたところまで盤面に反映するよ。</p><textarea id="kif-import" rows="7" style="width:100%;resize:vertical;padding:10px;border-radius:10px;background:#1d170f;color:var(--ink);border:1px solid var(--line);font:12px/1.5 ui-monospace,monospace" placeholder="手合割：平手
+先手：ふぃーね
+後手：相手
+手数----指手---------
+   1 ７六歩(77)
+   2 ３四歩(33)"></textarea><div class="controls"><button class="primary" id="import-kif">棋譜を読み込む</button><button id="clear-kif">消去</button></div><div id="import-msg" class="toast"></div></div><div class="panel" style="margin-top:12px"><h2 class="sectiontitle">保存データ</h2><p class="small muted">棋譜をKIF形式でコピー・保存できるよ。対局状態はこのブラウザ内に保存されるよ（サーバー送信なし）。</p><button id="save-local">この局面を端末に保存</button><button id="load-local">保存局面を読み込む</button><div id="save-msg" class="toast"></div></div></section>
+</main>
+<div class="footer">SHOGI LAB 0.3 · 木目盤・合法手生成・反復深化αβ探索・定跡・棋譜読込。内蔵AIはブラウザ内の探索型で、専用大会エンジンと同等の強さを保証するものではありません。</div>
+</div>
+<div id="promotion-dialog" class="dialog hidden"><div class="dialogbox"><h3>成りますか？</h3><p class="small muted" id="promotion-text">この駒は成ることができます。</p><div class="dialog-actions"><button class="primary" id="promote-yes">成る</button><button id="promote-no">不成</button></div></div></div>
+<script>
+'use strict';
+const names={P:'歩',L:'香',N:'桂',S:'銀',G:'金',B:'角',R:'飛',K:'玉'};
+const promotedNames={P:'と',L:'成香',N:'成桂',S:'成銀',B:'馬',R:'龍'};
+const VALUES={P:100,L:300,N:320,S:430,G:550,B:850,R:1050,K:20000};
+const STRATEGIES={
+ none:{name:'総合型',desc:'駒の働き・玉の安全・駒得のバランスを重視。相手の形に合わせて柔軟に指す。'},
+ bogin:{name:'棒銀',desc:'飛車先の歩を伸ばし、銀を3七〜2六方面へ進める居飛車急戦。歩と銀を連動させ、駒組みを省略しすぎない。',book:['7g7f','7g7f','2g2f','2g2f','3g3f','2f2e','3i4h','3i3h','2f2e','2e2d','4h3g']},
+ shiken:{name:'四間飛車',desc:'飛車を6筋へ振る振り飛車。まず歩・銀を動かして形を整え、早すぎる飛車振りを避けてから6筋の攻めを狙う。',book:['7g7f','7g7f','7i7h','2g2f','6g6f','6i7h','2h6h']},
+ sanken:{name:'三間飛車',desc:'飛車を7筋へ振る振り飛車。7筋の歩や銀を整え、飛車・角・銀の連携で攻める。',book:['7g7f','7g7f','2h7h']},
+ nakabisha:{name:'中飛車',desc:'飛車を5筋へ振り、中央から主導権を狙う振り飛車。',book:['5g5f','7g7f','2h5h']},
+ yagura:{name:'矢倉',desc:'金銀を連携させて玉を矢倉囲いに収め、中央〜左辺でじっくり戦う居飛車。',book:['7g7f','2g2f','6i7h','7g7f','6g6f','6i7h','7i6h','3i4h']},
+ kakugawari:{name:'角換わり志向',desc:'角道を開け、角交換を含む展開を目指す。角の働きと手得を重視。',book:['7g7f','7g7f','8h2b+','7i8h']},
+ gangi:{name:'雁木',desc:'左右の金銀を連携させる雁木囲いを目指す。急戦にも持久戦にも対応しやすい形。',book:['7g7f','7g7f','6i7h','2g2f','6g6f','6i7h','7i6h','3i4h']},
+ migi4:{name:'右四間飛車',desc:'4筋の歩と飛車・角の連携から攻めを狙う急戦志向。局面に応じて駒組みを調整。',book:['7g7f','7g7f','2h4h','2h4h']},
+ fujii:{name:'藤井システム風・急戦',desc:'相手の振り飛車の囲いを見ながら、玉を囲いすぎず早い仕掛けを狙う方針。名称は練習用の方針ラベルで、公式定跡を完全再現するものではない。'}
+};
+const clone=s=>({board:s.board.map(row=>row.map(p=>p?{...p}:null)),hands:s.hands.map(h=>({...h})),turn:s.turn,ply:s.ply,history:s.history.slice(),last:s.last?structuredClone(s.last):null});
+function initialState(){const back=['L','N','S','G','K','G','S','N','L'];const b=Array.from({length:9},()=>Array(9).fill(null));for(let c=0;c<9;c++){b[0][c]={t:back[c],owner:1,prom:false};b[2][c]={t:'P',owner:1,prom:false};b[6][c]={t:'P',owner:0,prom:false};b[8][c]={t:back[c],owner:0,prom:false};}b[1][1]={t:'R',owner:1,prom:false};b[1][7]={t:'B',owner:1,prom:false};b[7][1]={t:'B',owner:0,prom:false};b[7][7]={t:'R',owner:0,prom:false};return {board:b,hands:[{},{}],turn:0,ply:0,history:[],last:null};}
+const inside=(r,c)=>r>=0&&r<9&&c>=0&&c<9;
+function stepsFor(p){const d=p.owner===0?-1:1,forward=d;let a=[];const add=(dr,dc)=>a.push([dr,dc]);if(p.t==='K'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(dr,dc);return a;}if(p.prom&&['P','L','N','S'].includes(p.t)){add(forward,0);add(forward,-1);add(forward,1);add(0,-1);add(0,1);add(-forward,0);return a;}if(p.t==='G'){add(forward,0);add(forward,-1);add(forward,1);add(0,-1);add(0,1);add(-forward,0);}else if(p.t==='S'){add(forward,0);add(forward,-1);add(forward,1);add(-forward,-1);add(-forward,1);}else if(p.t==='N'){add(2*forward,-1);add(2*forward,1);}else if(p.t==='P'){add(forward,0);}else if(p.t==='R'||p.t==='B'){if(p.t==='R'){for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]])a.push([dr,dc,'ray']);if(p.prom)for(const [dr,dc] of [[1,1],[1,-1],[-1,1],[-1,-1]])a.push([dr,dc]);}else{for(const [dr,dc] of [[1,1],[1,-1],[-1,1],[-1,-1]])a.push([dr,dc,'ray']);if(p.prom)for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]])a.push([dr,dc]);}}else if(p.t==='L'){a.push([forward,0,'ray']);}return a;}
+function pseudoMoves(s,side=s.turn){const out=[],b=s.board;for(let r=0;r<9;r++)for(let c=0;c<9;c++){const p=b[r][c];if(!p||p.owner!==side)continue;for(const [dr,dc,ray] of stepsFor(p)){let rr=r+dr,cc=c+dc;while(inside(rr,cc)){const dest=b[rr][cc];if(dest&&dest.owner===side)break;if(dest&&dest.t==='K')break;const canProm=!p.prom&&['P','L','N','S','B','R'].includes(p.t)&&(side===0?(r<=2||rr<=2):(r>=6||rr>=6));const forced=!p.prom&&((p.t==='P'||p.t==='L')&&(side===0?rr===0:rr===8)||(p.t==='N')&&(side===0?rr<=1:rr>=7));if(forced)out.push({from:[r,c],to:[rr,cc],prom:true});else{out.push({from:[r,c],to:[rr,cc],prom:false});if(canProm)out.push({from:[r,c],to:[rr,cc],prom:true});}if(!ray||dest)break;rr+=dr;cc+=dc;}}
+}
+for(const [t,n] of Object.entries(s.hands[side]))if(n>0){for(let r=0;r<9;r++)for(let c=0;c<9;c++){if(b[r][c])continue;if((t==='P'||t==='L')&&(side===0?r===0:r===8))continue;if(t==='N'&&(side===0?r<=1:r>=7))continue;if(t==='P'&&b.some(row=>row[c]&&row[c].owner===side&&row[c].t==='P'&&!row[c].prom))continue;out.push({drop:t,to:[r,c],prom:false});}}
+return out;}
+function applyMove(s,m){const n=clone(s),side=s.turn,[tr,tc]=m.to;if(m.drop){n.hands[side][m.drop]--;if(!n.hands[side][m.drop])delete n.hands[side][m.drop];n.board[tr][tc]={t:m.drop,owner:side,prom:false};}else{const [fr,fc]=m.from,p=n.board[fr][fc],capt=n.board[tr][tc];if(capt){n.hands[side][capt.t]=(n.hands[side][capt.t]||0)+1;}n.board[fr][fc]=null;n.board[tr][tc]={...p,prom:p.prom||m.prom};}
+n.last={from:m.from||null,to:m.to,drop:m.drop||null,prom:m.prom||false};n.turn=1-side;n.ply++;return n;}
+function isAttacked(s,r,c,by){for(let rr=0;rr<9;rr++)for(let cc=0;cc<9;cc++){const p=s.board[rr][cc];if(!p||p.owner!==by)continue;for(const [dr,dc,ray] of stepsFor(p)){let y=rr+dr,x=cc+dc;while(inside(y,x)){if(y===r&&x===c)return true;if(s.board[y][x]||!ray)break;y+=dr;x+=dc;}}}return false;}
+function kingPos(s,side){for(let r=0;r<9;r++)for(let c=0;c<9;c++){const p=s.board[r][c];if(p&&p.owner===side&&p.t==='K')return [r,c];}return null;}
+function inCheck(s,side){const k=kingPos(s,side);return k?isAttacked(s,k[0],k[1],1-side):true;}
+function legalMoves(s,side=s.turn,skipPawnMate=false){const candidates=pseudoMoves(s,side),out=[];for(const m of candidates){const n=applyMove({...s,turn:side},m);if(inCheck(n,side))continue;if(!skipPawnMate&&m.drop==='P'&&inCheck(n,1-side)){const replies=legalMoves(n,1-side,true);if(replies.length===0)continue;}out.push(m);}return out;}
+function gameResult(s){const lm=legalMoves(s);if(lm.length===0)return s.turn===0?'後手の勝ち（先手に合法手なし）':'先手の勝ち（後手に合法手なし）';const sig=positionKey(s);const count=s.history.concat(sig).filter(x=>x===sig).length;if(count>=4)return '千日手（簡易判定）';return '';}
+function positionKey(s){const handKey=[0,1].map(side=>['R','B','G','S','N','L','P'].map(t=>(s.hands[side][t]||0)).join(',')).join('|');return s.board.map(row=>row.map(p=>p?(p.owner?'g':'s')+p.t+(p.prom?'+':''):'..').join(',')).join('/')+'|'+handKey+'|'+s.turn;}
+function usiSq([r,c]){return String(9-c)+'abcdefghi'[r];}
+function moveUSI(m){return m.drop?m.drop+'*'+usiSq(m.to):usiSq(m.from)+usiSq(m.to)+(m.prom?'+':'');}
+function canonicalUSI(m,side){if(side===0)return moveUSI(m);const mirror=sq=>[8-sq[0],8-sq[1]];return m.drop?m.drop+'*'+usiSq(mirror(m.to)):usiSq(mirror(m.from))+usiSq(mirror(m.to))+(m.prom?'+':'');}
+function moveFromUSI(str,side){const drop=str.includes('*');if(drop){const [t,sq]=str.split('*');const m=sq.match(/^([1-9])([a-i])$/);if(!m)return null;let c=9-Number(m[1]),r='abcdefghi'.indexOf(m[2]);if(side===1){r=8-r;c=8-c;}return {drop:t,to:[r,c],prom:false};}const x=str.match(/^([1-9])([a-i])([1-9])([a-i])(\+)?$/);if(!x)return null;let fc=9-Number(x[1]),fr='abcdefghi'.indexOf(x[2]),tc=9-Number(x[3]),tr='abcdefghi'.indexOf(x[4]);if(side===1){fr=8-fr;fc=8-fc;tr=8-tr;tc=8-tc;}return {from:[fr,fc],to:[tr,tc],prom:!!x[5]};}
+function strategyBonus(s,m,strategy,moveHistory,cpuSide){
+ if(!strategy||strategy==='none'||s.turn!==cpuSide)return 0;
+ const cfg=STRATEGIES[strategy];
+ // Exact, legal opening-book moves are handled before search. These are only gentle fallback preferences.
+ const piece=m.drop?null:s.board[m.from[0]][m.from[1]];
+ const raw=m.to,to=s.turn===0?raw:[8-raw[0],8-raw[1]];
+ const file=9-to[1],rank=to[0]+1;
+ const from=m.from?(s.turn===0?m.from:[8-m.from[0],8-m.from[1]]):null;
+ const fromFile=from?9-from[1]:0;
+ let v=0;
+ if(strategy==='shiken'){
+   if(piece?.t==='P'&&file===7&&rank<=6)v+=28;
+   if(piece?.t==='S'&&file===7&&rank<=8)v+=42;
+   if(piece?.t==='R'&&file===6&&s.ply>=4)v+=125;
+ }
+ if(strategy==='sanken'){
+   if(piece?.t==='P'&&file===7&&rank<=6)v+=28;
+   if(piece?.t==='S'&&file===7&&rank<=8)v+=35;
+   if(piece?.t==='R'&&file===7&&s.ply>=4)v+=125;
+ }
+ if(strategy==='nakabisha'){
+   if(piece?.t==='P'&&file===5&&rank<=6)v+=38;
+   if(piece?.t==='R'&&file===5&&s.ply>=2)v+=130;
+ }
+ if(strategy==='migi4'){
+   if(piece?.t==='P'&&file===4&&rank<=6)v+=35;
+   if(piece?.t==='R'&&file===4&&s.ply>=4)v+=125;
+ }
+ if(strategy==='bogin'){
+   if(piece?.t==='P'&&file===2&&rank<=6)v+=42;
+   if(piece?.t==='S'&&((file===3&&rank<=8)||(file===2&&rank<=7)))v+=85;
+   if(piece?.t==='S'&&fromFile===4&&file===3)v+=30;
+ }
+ if(strategy==='yagura'||strategy==='gangi'){
+   if(piece&&['G','S'].includes(piece.t)&&rank>=7&&file>=6)v+=48;
+   if(piece?.t==='P'&&[6,7].includes(file)&&rank<=6)v+=20;
+ }
+ if(strategy==='fujii'&&piece?.t==='P'&&[3,4,5].includes(file)&&rank<=6)v+=28;
+ if(strategy==='kakugawari'&&piece?.t==='B'&&s.ply<8)v+=20;
+ return v;
+}
+function moveOrderScore(s,m,ttMove,strategy,cpuSide){
+ let v=0;const usi=moveUSI(m);if(ttMove&&usi===ttMove)v+=1000000;
+ if(m.prom)v+=95;
+ if(m.drop)v-=8;
+ else{
+  const cap=s.board[m.to[0]][m.to[1]],att=s.board[m.from[0]][m.from[1]];
+  if(cap)v+=10000+VALUES[cap.t]*10-VALUES[att.t];
+  if(att){const to=s.turn===0?m.to:[8-m.to[0],8-m.to[1]],from=s.turn===0?m.from:[8-m.from[0],8-m.from[1]],file=9-to[1],advance=from[0]-to[0],center=4-Math.abs(4-to[1]);
+   if(att.t==='P')v+=10+center*5+Math.max(0,advance)*2;
+   if(att.t==='S'||att.t==='G')v+=10+center*4+Math.max(0,advance)*2;
+   if((att.t==='R'||att.t==='B')&&(from[0]===1||from[0]===7))v+=6;
+   if(att.t==='K'&&to[0]>=6)v+=4;
+  }
+ }
+ if(strategy&&s.turn===cpuSide)v+=strategyBonus(s,m,strategy,[],cpuSide);
+ return v;
+}
+function evaluate(s,strategy='none'){
+ let total=0;
+ for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+  const p=s.board[r][c];if(!p)continue;
+  let val=VALUES[p.t];
+  if(p.prom)val+=({P:430,L:230,N:210,S:120,B:180,R:180}[p.t]||0);
+  const advance=p.owner===0?8-r:r;
+  if(p.t==='P'&&!p.prom)val+=advance*4;
+  if(['L','N','S','G'].includes(p.t))val+=advance*({L:2,N:2,S:4,G:3}[p.t]);
+  const central=4-Math.abs(4-c);
+  if(['S','G','P'].includes(p.t))val+=central*({S:5,G:4,P:2}[p.t]);
+  if(p.t==='B'||p.t==='R')val+=Math.max(0,4-Math.abs(4-c))*2;
+  if(p.t==='K'){
+   let guards=0;
+   for(let rr=Math.max(0,r-2);rr<=Math.min(8,r+2);rr++)for(let cc=Math.max(0,c-2);cc<=Math.min(8,c+2);cc++){
+    const q=s.board[rr][cc];if(q&&q.owner===p.owner&&['G','S'].includes(q.t))guards++;
+   }
+   val+=guards*16;
+  }
+  total+=(p.owner===0?1:-1)*val;
+ }
+ for(let side=0;side<2;side++)for(const [t,n] of Object.entries(s.hands[side]))total+=(side===0?1:-1)*VALUES[t]*n*.94;
+ // A small opening preference for coherent development, never enough to override tactics.
+ if(strategy&&strategy!=='none'){
+  for(let side=0;side<2;side++){
+   const sign=side===0?1:-1;
+   let rookFile=0;
+   for(let r=0;r<9;r++)for(let c=0;c<9;c++){const p=s.board[r][c];if(p&&p.owner===side&&p.t==='R'&&!p.prom){const f=9-(side===0?c:8-c);if(strategy==='shiken'&&f===6)rookFile+=1;if(strategy==='sanken'&&f===7)rookFile+=1;if(strategy==='nakabisha'&&f===5)rookFile+=1;if(strategy==='migi4'&&f===4)rookFile+=1;}}
+   total+=sign*rookFile*22;
+  }
+ }
+ // Being in check is a positional liability, but the legal search handles mate separately.
+ if(inCheck(s,0))total-=65;if(inCheck(s,1))total+=65;
+ return total;
+}
+function searchBest(s,opts,historyMoves){
+ const cpuSide=s.turn,strategy=opts.strategy||'none';
+ const maxDepth=Math.max(1,opts.depth||3),beam=Math.max(4,opts.beam||8),rootLimit=Math.max(1,opts.rootLimit||beam);
+ const timeMs=Math.max(120,opts.timeMs||700),deadline=performance.now()+timeMs;
+ let nodes=0,completed=null,table=new Map(),timedOut=false;
+ const MATE=1000000,INF=1100000;
+ const checkTime=()=>{if((nodes&127)===0&&performance.now()>deadline)throw 'search-timeout';};
+ const sideEval=pos=>(pos.turn===0?1:-1)*evaluate(pos,strategy);
+ function qsearch(pos,alpha,beta,ply,qply,knownMoves=null){
+  nodes++;checkTime();
+  const checked=inCheck(pos,pos.turn);
+  let ms=knownMoves||legalMoves(pos);
+  if(!ms.length)return -MATE+ply;
+  let stand=sideEval(pos);
+  if(!checked){if(stand>=beta)return stand;if(stand>alpha)alpha=stand;if(qply>=2)return stand;ms=ms.filter(m=>m.prom||(!m.drop&&pos.board[m.to[0]][m.to[1]]));if(!ms.length)return stand;}
+  else if(qply>=4)return stand;
+  ms.sort((a,b)=>moveOrderScore(pos,b,null,'none',cpuSide)-moveOrderScore(pos,a,null,'none',cpuSide));
+  if(!checked&&ms.length>10)ms=ms.slice(0,10);
+  for(const m of ms){const child=applyMove(pos,m);const score=-qsearch(child,-beta,-alpha,ply+1,qply+1);if(score>=beta)return score;if(score>alpha)alpha=score;}
+  return alpha;
+ }
+ function negamax(pos,depth,alpha,beta,ply){
+  nodes++;checkTime();
+  const alphaOrig=alpha,key=positionKey(pos),entry=table.get(key);
+  if(entry&&entry.depth>=depth){if(entry.flag===0)return entry.value;if(entry.flag===1)alpha=Math.max(alpha,entry.value);else if(entry.flag===2)beta=Math.min(beta,entry.value);if(alpha>=beta)return entry.value;}
+  const ms=legalMoves(pos),checked=inCheck(pos,pos.turn);
+  if(!ms.length)return -MATE+ply;
+  if(depth<=0)return qsearch(pos,alpha,beta,ply,0,ms);
+  ms.sort((a,b)=>moveOrderScore(pos,b,entry?.best,'none',cpuSide)-moveOrderScore(pos,a,entry?.best,'none',cpuSide));
+  const width=depth>=3?Math.max(6,beam-2):beam;
+  const list=checked?ms:ms.slice(0,width);
+  let best=-INF,bestMove=null;
+  for(const m of list){const child=applyMove(pos,m);const score=-negamax(child,depth-1,-beta,-alpha,ply+1);if(score>best){best=score;bestMove=moveUSI(m);}if(score>alpha)alpha=score;if(alpha>=beta)break;}
+  const flag=best<=alphaOrig?2:best>=beta?1:0;
+  if(table.size>45000)table.clear();
+  table.set(key,{depth,value:best,flag,best:bestMove});
+  return best;
+ }
+ // Follow the selected repertoire only while the complete move prefix still matches.
+ if(strategy!=='none'&&opts.useBook!==false&&!inCheck(s,s.turn)){
+  const cfg=STRATEGIES[strategy],canonical=historyMoves.map(x=>x.canonical);
+  if(cfg?.book&&canonical.length<cfg.book.length&&cfg.book.slice(0,canonical.length).every((x,i)=>x===canonical[i])){
+   const expected=moveFromUSI(cfg.book[canonical.length],s.turn),matched=expected&&legalMoves(s).find(m=>moveUSI(m)===moveUSI(expected));
+   if(matched)return {move:matched,nodes:0,score:null,depth:0,source:'定跡',scores:[{move:matched,score:null}]};
+  }
+ }
+ const all=legalMoves(s);if(!all.length)return {move:null,nodes:0,scores:[]};
+ all.sort((a,b)=>moveOrderScore(s,b,null,strategy,cpuSide)-moveOrderScore(s,a,null,strategy,cpuSide));
+ const roots=all.slice(0,Math.min(rootLimit,Math.max(1,all.length)));
+ let fallback=roots[0],lastBest=fallback,lastScores=[];
+ for(let depth=1;depth<=maxDepth;depth++){
+  try{
+   let alpha=-INF,best=-INF,bestSearch=-INF,bestMove=null,scores=[];
+   for(const m of roots){
+    const child=applyMove(s,m);const rawValue=-negamax(child,depth-1,-INF,-alpha,1);
+    const value=rawValue+strategyBonus(s,m,strategy,historyMoves,cpuSide);
+    scores.push({move:m,score:value});if(value>best){best=value;bestMove=m;}if(rawValue>bestSearch)bestSearch=rawValue;if(rawValue>alpha)alpha=rawValue;
+   }
+   scores.sort((a,b)=>b.score-a.score);lastScores=scores;if(bestMove)lastBest=bestMove;completed={depth,score:best,move:lastBest,scores};
+  }catch(e){if(e!=='search-timeout')throw e;timedOut=true;break;}
+ }
+ return {move:completed?.move||lastBest,nodes,score:completed?.score??null,depth:completed?.depth||0,scores:lastScores,source:'探索',timedOut};
+}
+function moveText(s,m){const side=s.turn,[tr,tc]=m.to;const files='１２３４５６７８９',ranks='一二三四五六七八九',dest=files[8-tc]+ranks[tr],prefix=side===0?'▲':'△';if(m.drop)return prefix+dest+names[m.drop]+'打';const [fr,fc]=m.from,p=s.board[fr][fc],pname=p.prom?promotedNames[p.t]:names[p.t],canProm=!p.prom&&['P','L','N','S','B','R'].includes(p.t)&&(side===0?(fr<=2||tr<=2):(fr>=6||tr>=6)),suffix=m.prom?'成':canProm?'不成':'';return prefix+dest+pname+suffix+'('+(9-fc)+(fr+1)+')';}
+function kifString(){let out=['手合割：平手','先手：先手','後手：SHOGI LAB','手数----指手---------'];moves.forEach((x,i)=>out.push(String(i+1).padStart(4,' ')+ ' '+x.kif.slice(1)));return out.join('\n');}
+let state=initialState(),snapshots=[clone(state)],moves=[],selected=null,validSelected=[],flipped=false,pendingPromotion=null,analysisCandidates=[],cpuThinking=false,puzzleActive=false,puzzleFailed=false,puzzleSolved=false;
+const $=id=>document.getElementById(id);const boardEl=$('board');
+function setToast(msg,color){$('toast').textContent=msg||'';$('toast').style.color=color||'var(--green)';}
+function render(){const reversed=flipped;boardEl.innerHTML='';const legal=selected?validSelected:[];for(let vr=0;vr<9;vr++)for(let vc=0;vc<9;vc++){const r=reversed?8-vr:vr,c=reversed?8-vc:vc,p=state.board[r][c],btn=document.createElement('button');btn.className='sq';btn.type='button';btn.setAttribute('role','gridcell');btn.setAttribute('aria-label',`${9-c}筋${r+1}段 ${p?(p.owner===0?'先手':'後手')+names[p.t]: '空き'}`);if(selected&&selected.kind==='board'&&selected.r===r&&selected.c===c)btn.classList.add('sel');if(state.last&&state.last.to[0]===r&&state.last.to[1]===c)btn.classList.add('last');if(legal.some(m=>m.to[0]===r&&m.to[1]===c))btn.classList.add(p?'capturetarget':'target');if(p){const span=document.createElement('span');span.className='piece '+(p.owner===1?'gote ':'')+(p.prom?'prom':'');span.textContent=p.prom?promotedNames[p.t]:names[p.t];btn.append(span);}if(vc===8){const lab=document.createElement('span');lab.className='filelabel';lab.textContent=9-c;btn.append(lab);}if(vr===0){const lab=document.createElement('span');lab.className='ranklabel';lab.textContent=r+1;btn.append(lab);}btn.addEventListener('click',()=>onSquare(r,c));boardEl.append(btn);}
+renderHand(1,$('gote-hand'));renderHand(0,$('sente-hand'));const res=gameResult(state);if(!$('engine-status').textContent||$('engine-status').textContent==='内蔵探索AI')$('engine-status').textContent='内蔵探索AI';$('status').textContent=res||((state.turn===0?'先手':'後手')+'番'+(inCheck(state,state.turn)?' · 王手':'')+(cpuThinking?' · CPU思考中':''));$('turntag').textContent=`第${Math.floor(state.ply/2)+1}手・${state.ply}手目`; $('result').textContent=res||'対局中';$('ply').textContent=state.ply+'手';$('undo').disabled=state.ply===0||cpuThinking;$('hint').disabled=cpuThinking||!!res;renderLog();renderStrategyNote();}
+function renderHand(side,el){el.innerHTML='';const label=document.createElement('span');label.className='handlabel';label.textContent=side===0?'先手持駒':'後手持駒';el.append(label);const order=['R','B','G','S','N','L','P'];for(const t of order){const n=state.hands[side][t]||0;if(!n)continue;const b=document.createElement('button');b.className='handpiece'+(selected&&selected.kind==='hand'&&selected.side===side&&selected.t===t?' selected':'');b.textContent=names[t];const sm=document.createElement('small');sm.textContent=n;b.append(sm);b.disabled=state.turn!==side||gameResult(state)!==''||cpuThinking;b.addEventListener('click',()=>onHand(side,t));el.append(b);}}
+function renderLog(){const el=$('log');if(!moves.length){el.innerHTML='<div class="muted small">まだ指し手がありません。</div>';return;}el.innerHTML='';for(let i=0;i<moves.length;i+=2){const row=document.createElement('div');row.className='logrow';const num=document.createElement('span');num.className='num';num.textContent=(i/2+1)+'.';const a=document.createElement('span');a.className='move';a.textContent=moves[i]?.kif||'';const b=document.createElement('span');b.className='move';b.textContent=moves[i+1]?.kif||'';row.append(num,a,b);el.append(row);}}
+function renderStrategyNote(){const s=$('strategy').value;const mode=$('mode').value;$('strategy-note').textContent=mode==='local'?'人間同士モードではCPU戦法は使用しないよ。':STRATEGIES[s].name+'：'+STRATEGIES[s].desc;}
+function humanCanMove(){return !puzzleFailed&&!puzzleSolved&&($('mode').value==='local'||state.turn===Number($('humanSide').value));}
+function onHand(side,t){if(!humanCanMove()||cpuThinking||gameResult(state))return;if(state.turn!==side)return;selected={kind:'hand',side,t};validSelected=legalMoves(state).filter(m=>m.drop===t);render();}
+function onSquare(r,c){if(cpuThinking||gameResult(state)||!humanCanMove())return;const p=state.board[r][c];if(selected){const cand=validSelected.filter(m=>m.to[0]===r&&m.to[1]===c);if(cand.length){if(cand.length>1||cand.some(m=>m.prom)&&cand.some(m=>!m.prom)){const yes=cand.find(m=>m.prom),no=cand.find(m=>!m.prom);pendingPromotion={yes,no};$('promotion-text').textContent='成ると駒の動きが強くなるよ。';$('promotion-dialog').classList.remove('hidden');}else commitMove(cand[0]);return;}}
+if(p&&p.owner===state.turn){selected={kind:'board',r,c};validSelected=legalMoves(state).filter(m=>m.from&&m.from[0]===r&&m.from[1]===c);render();}else{selected=null;validSelected=[];render();}}
+function commitMove(m){const kif=moveText(state,m);const canonical=canonicalUSI(m,state.turn);state.history.push(positionKey(state));state=applyMove(state,m);state.history=state.history;const record={usi:moveUSI(m),canonical,kif,move:m,side:1-state.turn};moves.push(record);snapshots.push(clone(state));selected=null;validSelected=[];pendingPromotion=null;$('promotion-dialog').classList.add('hidden');if(puzzleActive&&moves.length===1){const result=gameResult(state);if(result.startsWith('先手の勝ち')){puzzleSolved=true;setToast('正解！一手詰め成功！','var(--green)');}else{puzzleFailed=true;setToast('この手では詰まないみたい。『待った』で戻して考え直そう。','var(--red)');}}else setToast('');render();if(gameResult(state)){render();return;}if(puzzleActive)return;if($('mode').value==='cpu'&&state.turn!==Number($('humanSide').value))scheduleCPU();}
+$('promote-yes').onclick=()=>{if(pendingPromotion)commitMove(pendingPromotion.yes);};$('promote-no').onclick=()=>{if(pendingPromotion)commitMove(pendingPromotion.no);};
+function scheduleCPU(){if(cpuThinking)return;cpuThinking=true;render();setTimeout(()=>{if($('mode').value!=='cpu'||state.turn===Number($('humanSide').value)){cpuThinking=false;render();return;}const lvl=Number($('level').value),cfg=({1:{depth:2,beam:5,rootLimit:6,timeMs:280},2:{depth:3,beam:8,rootLimit:8,timeMs:650},3:{depth:4,beam:10,rootLimit:10,timeMs:1100},4:{depth:5,beam:12,rootLimit:12,timeMs:1700}})[lvl]||{depth:3,beam:8,rootLimit:8,timeMs:650};cfg.strategy=$('strategy').value;const chosen=searchBest(state,cfg,moves);$('engine-status').textContent=(chosen.source==='定跡'?'定跡指し':`深さ${chosen.depth}・${chosen.nodes.toLocaleString()}節点`);cpuThinking=false;if(chosen.move){commitMove(chosen.move);}else render();},120);}
+$('undo').onclick=()=>{if(cpuThinking||state.ply===0)return;let remove=1;if($('mode').value==='cpu'&&state.turn===Number($('humanSide').value)&&moves.length>=2)remove=2;for(let i=0;i<remove&&moves.length;i++){moves.pop();snapshots.pop();}state=clone(snapshots[snapshots.length-1]);selected=null;validSelected=[];puzzleFailed=false;puzzleSolved=false;setToast('直前の手を戻したよ。');render();};
+function resetGame(){state=initialState();$('engine-status').textContent='内蔵探索AI';snapshots=[clone(state)];moves=[];selected=null;validSelected=[];analysisCandidates=[];cpuThinking=false;puzzleActive=false;puzzleFailed=false;puzzleSolved=false;setToast('');$('candidates').innerHTML='<div class="muted small">候補手はまだ表示されていません。</div>';$('analysis').innerHTML='<div class="muted small">まだ分析していません。</div>';render();if($('mode').value==='cpu'&&Number($('humanSide').value)===1)scheduleCPU();}
+$('restart').onclick=resetGame;$('flip').onclick=()=>{flipped=!flipped;render();};$('mode').onchange=()=>{renderStrategyNote();resetGame();};$('humanSide').onchange=resetGame;$('strategy').onchange=()=>{renderStrategyNote();};$('level').onchange=()=>{};
+$('hint').onclick=()=>{const h=searchBest(state,{depth:3,beam:8,rootLimit:1,timeMs:800,strategy:$('strategy').value},moves);if(h.move){const text=moveText(state,h.move);setToast((h.source==='定跡'?'定跡候補：':'候補：')+text+(h.depth?'（深さ'+h.depth+'）':'')+'。', 'var(--blue)');const m=h.move;if(m.from){selected={kind:'board',r:m.from[0],c:m.from[1]};validSelected=legalMoves(state).filter(x=>x.from&&x.from[0]===m.from[0]&&x.from[1]===m.from[1]);render();}else{selected={kind:'hand',side:state.turn,t:m.drop};validSelected=legalMoves(state).filter(x=>x.drop===m.drop);render();}}};
+$('show-candidates').onclick=()=>{const h=searchBest(state,{depth:2,beam:7,rootLimit:7,timeMs:1300,strategy:$('strategy').value},moves);const el=$('candidates');el.innerHTML='';if(!h.scores?.length){el.textContent='候補手を計算できなかったよ。';return;}h.scores.slice(0,7).forEach((x,i)=>{const row=document.createElement('div');row.className='logrow';const no=document.createElement('span');no.className='num';no.textContent=(i+1)+'.';const mv=document.createElement('span');mv.className='move';mv.textContent=moveText(state,x.move);const sc=document.createElement('span');sc.className='badge';sc.textContent=x.score===null?'定跡':(x.score>0?'+':'')+Math.round(x.score);row.append(no,mv,sc);el.append(row);});const note=document.createElement('div');note.className='notice small';note.textContent=`探索深さ ${h.depth}・${h.nodes.toLocaleString()}節点。数値は内蔵AIの目安で、外部の公式評価値ではないよ。`;el.append(note);};
+$('hide-candidates').onclick=()=>$('candidates').innerHTML='<div class="muted small">候補手は隠しました。</div>';
+function findUnansweredCaptures(pos){
+ const opp=legalMoves(pos),found=[];
+ for(const m of opp){if(m.drop)continue;const target=pos.board[m.to[0]][m.to[1]];if(!target||target.owner===pos.turn)continue;
+  const after=applyMove(pos,m),recapture=legalMoves(after).some(r=>r.to[0]===m.to[0]&&r.to[1]===m.to[1]);
+  if(!recapture&&VALUES[target.t]>=300)found.push({move:m,target});
+ }
+ return found;
+}
+$('analyze').onclick=()=>{
+ const el=$('analysis');el.innerHTML='';if(!moves.length){el.textContent='まだ指し手がないよ。まず対局するか、KIFを読み込もう。';return;}
+ let capture=[0,0],prom=[0,0],checks=[0,0],warnings=[];let s=initialState();
+ for(let i=0;i<moves.length;i++){
+  const rec=moves[i],m=rec.move,side=s.turn;
+  if(!m){warnings.push(`${i+1}手目：指し手データが不完全。`);break;}
+  if(!m.drop&&s.board[m.to[0]][m.to[1]])capture[side]++;
+  if(m.prom)prom[side]++;
+  const after=applyMove(s,m);if(inCheck(after,after.turn))checks[side]++;
+  if(i<moves.length-1){const threats=findUnansweredCaptures(after);if(threats.length){const top=threats.sort((a,b)=>VALUES[b.target.t]-VALUES[a.target.t])[0];warnings.push(`${i+1}手目 ${rec.kif||''} の後：相手に${names[top.target.t]}を取られる可能性。受けや逃げ方も比較したい局面。`);}}
+  s=after;
+ }
+ const summary=document.createElement('div');summary.className='notice small';summary.textContent=`先手：駒取り ${capture[0]}回／成り ${prom[0]}回／王手 ${checks[0]}回。後手：駒取り ${capture[1]}回／成り ${prom[1]}回／王手 ${checks[1]}回。`;el.append(summary);
+ const head=document.createElement('div');head.className='small';head.style.marginTop='9px';head.textContent='要確認の局面';el.append(head);
+ if(warnings.length){warnings.slice(0,24).forEach(t=>{const d=document.createElement('div');d.className='logrow';d.textContent=t;el.append(d);});if(warnings.length>24){const d=document.createElement('div');d.className='small muted';d.textContent=`ほか ${warnings.length-24} 件`;el.append(d);}}
+ else{const d=document.createElement('div');d.className='small muted';d.style.padding='8px 0';d.textContent='単純な駒の取り逃げチェックでは大きな警告は見つからなかったよ。';el.append(d);}
+ const caveat=document.createElement('p');caveat.className='small muted';caveat.textContent='※局面の合法手を使った簡易戦術チェック。悪手・好手の断定や、長手数の読みを含む本格的な評価ではありません。';el.append(caveat);
+};
+function toHalfDigit(ch){return {'０':'0','１':'1','２':'2','３':'3','４':'4','５':'5','６':'6','７':'7','８':'8','９':'9'}[ch]||ch;}
+function parseKifMoveText(body,s){
+ const head=body.match(/^([１-９1-9])([一二三四五六七八九])/);if(!head)return null;
+ const file=Number(toHalfDigit(head[1])),rank='一二三四五六七八九'.indexOf(head[2])+1,to=[rank-1,9-file];
+ const src=body.match(/\(([1-9])([1-9])\)/);
+ const legal=legalMoves(s);
+ if(src){const from=[Number(src[2])-1,9-Number(src[1])],piece=s.board[from[0]]?.[from[1]];if(!piece||piece.owner!==s.turn)return null;
+  const wantsProm=!piece.prom&&body.includes('成')&&!body.includes('不成');
+  return legal.find(m=>m.from&&m.from[0]===from[0]&&m.from[1]===from[1]&&m.to[0]===to[0]&&m.to[1]===to[1]&&m.prom===wantsProm)||null;
+ }
+ if(!body.includes('打'))return null;
+ const dropNames={'歩':'P','香':'L','桂':'N','銀':'S','金':'G','角':'B','飛':'R'};
+ let type=null;for(const [jp,en] of Object.entries(dropNames))if(body.includes(jp+'打')||body.endsWith(jp+'打')){type=en;break;}
+ return type?legal.find(m=>m.drop===type&&m.to[0]===to[0]&&m.to[1]===to[1])||null:null;
+}
+function importKif(text){
+ const temp=initialState(),newMoves=[],newSnapshots=[clone(temp)];let seen=0;
+ for(const raw of text.split(/\r?\n/)){
+  const line=raw.trim();const mm=line.match(/^(\d+)\s+(.+)$/);if(!mm)continue;
+  const body=mm[2].trim();if(body==='投了'||body==='中断'||body==='持将棋')break;
+  const m=parseKifMoveText(body,temp);if(!m)throw new Error(`${mm[1]}手目「${body}」を合法手として再現できなかったよ。表記や棋譜の開始局面を確認してね。`);
+  const side=temp.turn,kif=moveText(temp,m),canonical=canonicalUSI(m,side);
+  temp.history.push(positionKey(temp));const next=applyMove(temp,m);temp.board=next.board;temp.hands=next.hands;temp.turn=next.turn;temp.ply=next.ply;temp.last=next.last;temp.history=next.history;
+  newMoves.push({usi:moveUSI(m),canonical,kif,move:m,side});newSnapshots.push(clone(temp));seen++;
+ }
+ if(!seen)throw new Error('棋譜の指し手を読み取れなかったよ。KIF形式を貼り付けてね。');
+ state=clone(temp);moves=newMoves;snapshots=newSnapshots;selected=null;validSelected=[];pendingPromotion=null;puzzleActive=false;puzzleFailed=false;puzzleSolved=false;cpuThinking=false;
+ $('mode').value='local';$('import-msg').textContent=`${seen}手を読み込んだよ。最終局面を対局盤に反映したよ。`;render();
+}
+$('import-kif').onclick=()=>{try{importKif($('kif-import').value);$('analysis').innerHTML='<div class="muted small">棋譜を読み込んだよ。「この対局を簡易分析」を押してね。</div>';document.querySelector('[data-tab="play"]').click();}catch(e){$('import-msg').textContent=e.message;}};
+$('clear-kif').onclick=()=>{$('kif-import').value='';$('import-msg').textContent='';};
+
+function downloadFile(name,text){const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+$('copy-kif').onclick=async()=>{try{await navigator.clipboard.writeText(kifString());setToast('棋譜をコピーしたよ。');}catch(e){setToast('コピーできない場合は「KIF保存」を使ってね。','var(--red)');}};$('download-kif').onclick=()=>downloadFile('shogi-lab.kif',kifString());
+$('save-local').onclick=()=>{try{localStorage.setItem('shogiLabSave',JSON.stringify({state,moves,snapshots}));$('save-msg').textContent='この端末のブラウザに保存したよ。';}catch(e){$('save-msg').textContent='保存できなかったよ。';}};$('load-local').onclick=()=>{try{const x=JSON.parse(localStorage.getItem('shogiLabSave'));if(!x)throw Error();state=x.state;moves=x.moves;snapshots=x.snapshots;selected=null;validSelected=[];$('save-msg').textContent='保存局面を読み込んだよ。';render();}catch(e){$('save-msg').textContent='保存データが見つからないよ。';}};
+const tabs=document.querySelectorAll('[data-tab]');tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));$('view-'+t.dataset.tab).classList.remove('hidden');});
+let currentPuzzle=0;
+function makeMatePuzzle(which=0){
+ const s=initialState(),kcol=[4,3,5][which%3];s.board=Array.from({length:9},()=>Array(9).fill(null));s.hands=[{G:1},{}];s.turn=0;s.ply=0;s.history=[];s.last=null;
+ s.board[0][kcol]={t:'K',owner:1,prom:false};
+ s.board[0][kcol-1]={t:'L',owner:1,prom:false};s.board[0][kcol+1]={t:'L',owner:1,prom:false};
+ s.board[1][kcol-1]={t:'P',owner:1,prom:false};s.board[1][kcol+1]={t:'P',owner:1,prom:false};
+ s.board[2][kcol+1]={t:'B',owner:0,prom:false};s.board[8][0]={t:'K',owner:0,prom:false};
+ const wins=legalMoves(s).filter(m=>gameResult(applyMove(s,m)).startsWith('先手の勝ち'));
+ if(!wins.length)throw new Error('詰将棋データの検証に失敗しました。');
+ return s;
+}
+function loadMatePuzzle(which=currentPuzzle){
+ currentPuzzle=(which+3)%3;state=makeMatePuzzle(currentPuzzle);snapshots=[clone(state)];moves=[];puzzleActive=true;puzzleFailed=false;puzzleSolved=false;selected=null;validSelected=[];cpuThinking=false;$('mode').value='local';$('humanSide').value='0';flipped=false;
+ $('puzzle-title').textContent=`問題 00${currentPuzzle+1} · 金打ちの一手詰め`;$('puzzle-desc').textContent=`先手番。持ち駒の金を使って、後手玉を一手で詰ませよう。配置が少しずつ違う3問を収録。`;
+ setToast(`問題00${currentPuzzle+1}：先手の一手詰め。金を打つ場所を考えよう。`,'var(--blue)');$('puzzle-message').textContent='先手番。持ち駒の金を使って一手で詰ませよう。';document.querySelector('[data-tab="play"]').click();render();
+}
+$('next-puzzle').onclick=()=>loadMatePuzzle(currentPuzzle+1);
+$('load-puzzle').onclick=loadMatePuzzle;$('reset-puzzle').onclick=loadMatePuzzle;
+function buildStudy(){const el=$('strategy-list');el.innerHTML='';for(const [key,s] of Object.entries(STRATEGIES)){const b=document.createElement('button');b.className='strategy'+($('strategy').value===key?' chosen':'');b.innerHTML=`<b>${s.name}</b><p>${s.desc}</p>`;b.onclick=()=>{$('strategy').value=key;renderStrategyNote();buildStudy();const sample=s.book?`<br><br><b>登録している序盤の手順（先手側基準）</b><br>${s.book.map((x,i)=>`${i+1}. ${x}`).join('　')}`:'<br><br>固定の手順より、局面に応じた方針を優先するよ。';$('book-detail').innerHTML=`<b>${s.name}</b><br>${s.desc}${sample}<br><br><span class="muted">対局タブでCPU戦法として選択済み。</span>`;};el.append(b);}if(!$('book-detail').innerHTML)$('book-detail').innerHTML='戦法カードを選ぶと、狙いと登録手順が表示されるよ。';}
+buildStudy();
+// Validate all stored opening prefixes against the built-in legal move generator.
+function validateBooks(){let ok=0,total=0;for(const [key,cfg] of Object.entries(STRATEGIES)){if(!cfg.book)continue;total++;let s=initialState(),valid=true;for(let i=0;i<cfg.book.length;i++){const m=moveFromUSI(cfg.book[i],s.turn),legal=legalMoves(s),found=m&&legal.find(x=>moveUSI(x)===moveUSI(m));if(!found){console.warn('Opening line invalid',key,i,cfg.book[i]);valid=false;break;}s=applyMove(s,found);}if(valid)ok++;}const d=document.createElement('div');d.className='enginehint small';d.textContent=`登録定跡の合法手チェック：${ok}/${total}ライン成功。相手が別の手を指した場合は探索AIに切り替えるよ。`;document.getElementById('view-study').append(d);}
+validateBooks();render();if('serviceWorker' in navigator&&location.protocol.startsWith('http')){};
+</script></body></html>
