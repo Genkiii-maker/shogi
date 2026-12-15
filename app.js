@@ -1,5 +1,6 @@
 /* Main UI and event wiring. */
 let state=initialState(),snapshots=[clone(state)],moves=[],selected=null,validSelected=[],flipped=false,pendingPromotion=null,analysisCandidates=[],cpuThinking=false,puzzleActive=false,puzzleFailed=false,puzzleSolved=false;
+let yaneuraouBridge=null,cpuJobId=0;
 const $=id=>document.getElementById(id);const boardEl=$('board');
 initPuzzles();
 function setToast(msg,color){$('toast').textContent=msg||'';$('toast').style.color=color||'var(--green)';}
