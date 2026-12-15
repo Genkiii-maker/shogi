@@ -39,7 +39,8 @@ function scheduleCPU(){
    if(!yaneuraouBridge)yaneuraouBridge=new YaneuraOuBridge();
    await yaneuraouBridge.start();
    if(job!==cpuJobId)return;
-   chosen=await yaneuraouBridge.search(searchState,{movetime});
+  const engineMove=await yaneuraouBridge.search(searchState,{movetime});
+chosen=engineMove?{move:engineMove}:null; 
   }catch(error){
    if(job!==cpuJobId)return;
    console.warn('やねうら王を使用できなかったため、内蔵AIに切り替えます。',error);
@@ -70,7 +71,11 @@ function scheduleCPU(){
   else render();
  },120);
 $('undo').onclick=()=>{if(cpuThinking||state.ply===0)return;let remove=1;if($('mode').value==='cpu'&&state.turn===Number($('humanSide').value)&&moves.length>=2)remove=2;for(let i=0;i<remove&&moves.length;i++){moves.pop();snapshots.pop();}state=clone(snapshots[snapshots.length-1]);selected=null;validSelected=[];puzzleFailed=false;puzzleSolved=false;setToast('直前の手を戻したよ。');render();};
-function resetGame(){state=initialState();$('engine-status').textContent='内蔵探索AI';snapshots=[clone(state)];moves=[];selected=null;validSelected=[];analysisCandidates=[];cpuThinking=false;puzzleActive=false;puzzleFailed=false;puzzleSolved=false;setToast('');$('candidates').innerHTML='<div class="muted small">候補手はまだ表示されていません。</div>';$('analysis').innerHTML='<div class="muted small">まだ分析していません。</div>';render();if($('mode').value==='cpu'&&Number($('humanSide').value)===1)scheduleCPU();}
+function resetGame(){
+cpuJobId++;
+if(yaneuraouBridge)yaneuraouBridge.stop();
+state=initialState();
+ $('engine-status').textContent='内蔵探索AI';snapshots=[clone(state)];moves=[];selected=null;validSelected=[];analysisCandidates=[];cpuThinking=false;puzzleActive=false;puzzleFailed=false;puzzleSolved=false;setToast('');$('candidates').innerHTML='<div class="muted small">候補手はまだ表示されていません。</div>';$('analysis').innerHTML='<div class="muted small">まだ分析していません。</div>';render();if($('mode').value==='cpu'&&Number($('humanSide').value)===1)scheduleCPU();}
 $('restart').onclick=resetGame;$('flip').onclick=()=>{flipped=!flipped;render();};$('mode').onchange=()=>{renderStrategyNote();resetGame();};$('humanSide').onchange=resetGame;$('strategy').onchange=()=>{renderStrategyNote();};$('level').onchange=()=>{};
 $('hint').onclick=()=>{const h=searchBest(state,{depth:3,beam:8,rootLimit:1,timeMs:800,strategy:$('strategy').value},moves);if(h.move){const text=moveText(state,h.move);setToast((h.source==='定跡'?'定跡候補：':'候補：')+text+(h.depth?'（深さ'+h.depth+'）':'')+'。', 'var(--blue)');const m=h.move;if(m.from){selected={kind:'board',r:m.from[0],c:m.from[1]};validSelected=legalMoves(state).filter(x=>x.from&&x.from[0]===m.from[0]&&x.from[1]===m.from[1]);render();}else{selected={kind:'hand',side:state.turn,t:m.drop};validSelected=legalMoves(state).filter(x=>x.drop===m.drop);render();}}};
 $('show-candidates').onclick=()=>{const h=searchBest(state,{depth:2,beam:7,rootLimit:7,timeMs:1300,strategy:$('strategy').value},moves);const el=$('candidates');el.innerHTML='';if(!h.scores?.length){el.textContent='候補手を計算できなかったよ。';return;}h.scores.slice(0,7).forEach((x,i)=>{const row=document.createElement('div');row.className='logrow';const no=document.createElement('span');no.className='num';no.textContent=(i+1)+'.';const mv=document.createElement('span');mv.className='move';mv.textContent=moveText(state,x.move);const sc=document.createElement('span');sc.className='badge';sc.textContent=x.score===null?'定跡':(x.score>0?'+':'')+Math.round(x.score);row.append(no,mv,sc);el.append(row);});const note=document.createElement('div');note.className='notice small';note.textContent=`探索深さ ${h.depth}・${h.nodes.toLocaleString()}節点。数値は内蔵AIの目安で、外部の公式評価値ではないよ。`;el.append(note);};
