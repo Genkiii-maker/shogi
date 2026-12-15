@@ -16,7 +16,59 @@ function onSquare(r,c){if(cpuThinking||gameResult(state)||!humanCanMove())return
 if(p&&p.owner===state.turn){selected={kind:'board',r,c};validSelected=legalMoves(state).filter(m=>m.from&&m.from[0]===r&&m.from[1]===c);render();}else{selected=null;validSelected=[];render();}}
 function commitMove(m){const kif=moveText(state,m);const canonical=canonicalUSI(m,state.turn);state.history.push(positionKey(state));state=applyMove(state,m);state.history=state.history;const record={usi:moveUSI(m),canonical,kif,move:m,side:1-state.turn};moves.push(record);snapshots.push(clone(state));selected=null;validSelected=[];pendingPromotion=null;$('promotion-dialog').classList.add('hidden');if(puzzleActive&&moves.length===1){const result=gameResult(state);if(result.startsWith('先手の勝ち')){puzzleSolved=true;setToast('正解！一手詰め成功！','var(--green)');}else{puzzleFailed=true;setToast('この手では詰まないみたい。『待った』で戻して考え直そう。','var(--red)');}}else setToast('');render();if(gameResult(state)){render();return;}if(puzzleActive)return;if($('mode').value==='cpu'&&state.turn!==Number($('humanSide').value))scheduleCPU();}
 $('promote-yes').onclick=()=>{if(pendingPromotion)commitMove(pendingPromotion.yes);};$('promote-no').onclick=()=>{if(pendingPromotion)commitMove(pendingPromotion.no);};
-function scheduleCPU(){if(cpuThinking)return;cpuThinking=true;render();setTimeout(()=>{if($('mode').value!=='cpu'||state.turn===Number($('humanSide').value)){cpuThinking=false;render();return;}const lvl=Number($('level').value),cfg=({1:{depth:2,beam:5,rootLimit:6,timeMs:280},2:{depth:3,beam:8,rootLimit:8,timeMs:650},3:{depth:4,beam:10,rootLimit:10,timeMs:1100},4:{depth:5,beam:12,rootLimit:12,timeMs:1700}})[lvl]||{depth:3,beam:8,rootLimit:8,timeMs:650};cfg.strategy=$('strategy').value;const chosen=searchBest(state,cfg,moves);$('engine-status').textContent=(chosen.source==='定跡'?'定跡指し':`深さ${chosen.depth}・${chosen.nodes.toLocaleString()}節点`);cpuThinking=false;if(chosen.move){commitMove(chosen.move);}else render();},120);}
+function scheduleCPU(){
+ if(cpuThinking)return;
+ cpuThinking=true;
+ const job=++cpuJobId;
+ render();
+
+ setTimeout(async()=>{
+  if(job!==cpuJobId||$('mode').value!=='cpu'||state.turn===Number($('humanSide').value)){
+   if(job===cpuJobId){cpuThinking=false;render();}
+   return;
+  }
+
+  const searchState=clone(state);
+  const searchPly=state.ply;
+  const searchMoves=moves.slice();
+  const lvl=Number($('level').value);
+  const movetime=({1:800,2:1500,3:2500,4:3000})[lvl]||1500;
+  let chosen=null;
+
+  try{
+   if(!yaneuraouBridge)yaneuraouBridge=new YaneuraOuBridge();
+   await yaneuraouBridge.start();
+   if(job!==cpuJobId)return;
+   chosen=await yaneuraouBridge.search(searchState,{movetime});
+  }catch(error){
+   if(job!==cpuJobId)return;
+   console.warn('やねうら王を使用できなかったため、内蔵AIに切り替えます。',error);
+   if(yaneuraouBridge){
+    try{yaneuraouBridge.terminate();}catch(_){}
+    yaneuraouBridge=null;
+   }
+  }
+
+  if(job!==cpuJobId)return;
+  if(state.ply!==searchPly||$('mode').value!=='cpu'||state.turn===Number($('humanSide').value)){
+   cpuThinking=false;
+   render();
+   return;
+  }
+
+  if(!chosen){
+   const cfg=({1:{depth:2,beam:5,rootLimit:6,timeMs:280},2:{depth:3,beam:8,rootLimit:8,timeMs:650},3:{depth:4,beam:10,rootLimit:10,timeMs:1100},4:{depth:5,beam:12,rootLimit:12,timeMs:1700}})[lvl]||{depth:3,beam:8,rootLimit:8,timeMs:650};
+   cfg.strategy=$('strategy').value;
+   chosen=searchBest(searchState,cfg,searchMoves);
+   $('engine-status').textContent='内蔵AI（代替）';
+  }else{
+   $('engine-status').textContent='やねうら王・'+movetime+'ms';
+  }
+
+  cpuThinking=false;
+  if(chosen&&chosen.move){commitMove(chosen.move);}
+  else render();
+ },120);
 $('undo').onclick=()=>{if(cpuThinking||state.ply===0)return;let remove=1;if($('mode').value==='cpu'&&state.turn===Number($('humanSide').value)&&moves.length>=2)remove=2;for(let i=0;i<remove&&moves.length;i++){moves.pop();snapshots.pop();}state=clone(snapshots[snapshots.length-1]);selected=null;validSelected=[];puzzleFailed=false;puzzleSolved=false;setToast('直前の手を戻したよ。');render();};
 function resetGame(){state=initialState();$('engine-status').textContent='内蔵探索AI';snapshots=[clone(state)];moves=[];selected=null;validSelected=[];analysisCandidates=[];cpuThinking=false;puzzleActive=false;puzzleFailed=false;puzzleSolved=false;setToast('');$('candidates').innerHTML='<div class="muted small">候補手はまだ表示されていません。</div>';$('analysis').innerHTML='<div class="muted small">まだ分析していません。</div>';render();if($('mode').value==='cpu'&&Number($('humanSide').value)===1)scheduleCPU();}
 $('restart').onclick=resetGame;$('flip').onclick=()=>{flipped=!flipped;render();};$('mode').onchange=()=>{renderStrategyNote();resetGame();};$('humanSide').onchange=resetGame;$('strategy').onchange=()=>{renderStrategyNote();};$('level').onchange=()=>{};
