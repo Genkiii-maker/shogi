@@ -70,6 +70,7 @@ chosen=engineMove?{move:engineMove}:null;
   if(chosen&&chosen.move){commitMove(chosen.move);}
   else render();
  },120);
+}
 $('undo').onclick=()=>{if(cpuThinking||state.ply===0)return;let remove=1;if($('mode').value==='cpu'&&state.turn===Number($('humanSide').value)&&moves.length>=2)remove=2;for(let i=0;i<remove&&moves.length;i++){moves.pop();snapshots.pop();}state=clone(snapshots[snapshots.length-1]);selected=null;validSelected=[];puzzleFailed=false;puzzleSolved=false;setToast('直前の手を戻したよ。');render();};
 function resetGame(){
 cpuJobId++;
